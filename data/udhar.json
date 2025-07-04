@@ -1,0 +1,46 @@
+{
+  "customers": [
+    {
+      "name": "Sureshbhai",
+      "balance": 150,
+      "transactions": [
+        {
+          "date": "2024-01-15",
+          "amount": 150,
+          "item": "ખાંડ 2kg",
+          "type": "udhar"
+        }
+      ]
+    },
+    {
+      "name": "Kantaben",
+      "balance": 80,
+      "transactions": [
+        {
+          "date": "2024-01-14",
+          "amount": 80,
+          "item": "તેલ 1L",
+          "type": "udhar"
+        }
+      ]
+    },
+    {
+      "name": "Mukeshbhai",
+      "balance": 0,
+      "transactions": [
+        {
+          "date": "2024-01-10",
+          "amount": 200,
+          "item": "દાળ 3kg",
+          "type": "udhar"
+        },
+        {
+          "date": "2024-01-12",
+          "amount": 200,
+          "item": "ચૂકવણી",
+          "type": "payment"
+        }
+      ]
+    }
+  ]
+}

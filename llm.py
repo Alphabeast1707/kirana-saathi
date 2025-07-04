@@ -27,8 +27,8 @@ SYSTEM_PROMPT = (
 )
 
 # Default model config
-DEFAULT_MODEL_REPO = "bartowski/Qwen2.5-7B-Instruct-GGUF"
-DEFAULT_MODEL_FILE = "Qwen2.5-7B-Instruct-Q4_K_M.gguf"
+DEFAULT_MODEL_REPO = "bartowski/Qwen2.5-3B-Instruct-GGUF"
+DEFAULT_MODEL_FILE = "Qwen2.5-3B-Instruct-Q4_K_M.gguf"
 
 DATA_DIR = Path(__file__).parent / "data"
 TRACES_FILE = DATA_DIR / "traces.jsonl"
@@ -133,6 +133,26 @@ class KiranaLLM:
         except Exception as e:
             logger.error(f"LLM generation error: {e}")
             return "⚠️ જવાબ મળ્યો નથી. ફરી પ્રયાસ કરો. (Error generating response)"
+
+    def generate_with_tools(self, messages: list, tools: list):
+        """
+        Generate a response using autonomous tool calling (Best Agent badge).
+        """
+        if self.model is None:
+            return {"role": "assistant", "content": "⚠️ મોડેલ હજુ લોડ થયું નથી."}
+            
+        try:
+            with self._lock:
+                response = self.model.create_chat_completion(
+                    messages=messages,
+                    tools=tools,
+                    max_tokens=256,
+                    temperature=0.7,
+                )
+                return response["choices"][0]["message"]
+        except Exception as e:
+            logger.error(f"LLM tool generation error: {e}")
+            return {"role": "assistant", "content": "⚠️ જવાબ મળ્યો નથી. (Error)"}
 
     def log_trace(self, tab: str, input_text: str, output_text: str, latency_ms: int):
         """Append trace to local JSONL file. Earns 'Sharing is Caring' badge 📡"""

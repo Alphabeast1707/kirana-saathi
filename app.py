@@ -41,6 +41,10 @@ if CSS_FILE.exists():
 # Initialize LLM (local inference only — Off the Grid badge)
 llm = KiranaLLM()
 
+# Initialize Nemotron Embeddings (Nemotron Quest badge 🟩)
+from embedder import NemotronEmbedder
+embedder = NemotronEmbedder()
+
 # Sync traces on startup (Sharing is Caring badge)
 threading.Thread(target=llm.sync_traces_to_hub, daemon=True).start()
 
@@ -461,9 +465,22 @@ def check_item_in_inventory(item_query):
 
 
 def find_alternatives(item_query):
-    """Find alternative items in the same category."""
+    """Find alternative items using Nemotron embeddings or category mapping."""
     inv = load_inventory()
-    # Simple category mapping
+    
+    # Semantic Search via Nemotron 1B
+    if embedder.model and embedder.item_embeddings:
+        matches = embedder.search_inventory(item_query)
+        if matches:
+            results = []
+            for m in matches:
+                for inv_item in inv["items"]:
+                    if inv_item["name_gu"] == m and inv_item["quantity"] > 0:
+                        results.append(inv_item)
+            if results:
+                return results
+
+    # Simple category mapping fallback
     categories = {
         "snack": ["બિસ્કિટ", "Maggi", "શેવ", "ફરસાણ", "પાપડ"],
         "flour": ["લોટ", "મેંદો", "રવો", "બેસન"],
@@ -490,6 +507,25 @@ def find_alternatives(item_query):
     return alternatives
 
 
+def check_item_in_inventory_tool(item_name):
+    """Tool function for the LLM to call autonomous inventory checks."""
+    item, found = check_item_in_inventory(item_name)
+    if found:
+        return json.dumps({
+            "status": "found",
+            "quantity": item["quantity"],
+            "unit": item["unit"],
+            "selling_price": item["selling_price"]
+        }, ensure_ascii=False)
+    else:
+        alts = find_alternatives(item_name)
+        alt_list = [{"name": a["name_gu"], "price": a["selling_price"], "qty": a["quantity"]} for a in alts[:3]]
+        return json.dumps({
+            "status": "not_found",
+            "alternatives": alt_list
+        }, ensure_ascii=False)
+
+
 def customer_query(message, history):
     """Handle customer queries about inventory in Gujarati."""
     if not message or not message.strip():
@@ -502,47 +538,71 @@ def customer_query(message, history):
         history.append({"role": "assistant", "content": bot_msg})
         return history, history
 
-    history.append({"role": "user", "content": message})
-
-    # Check inventory directly
-    item, found = check_item_in_inventory(message)
-
-    if found:
-        if item["quantity"] > 0:
-            bot_msg = (
-                f"✅ હા! **{item['name_gu']}** ({item['name_en']}) છે.\n"
-                f"📦 જથ્થો: {item['quantity']} {item['unit']}\n"
-                f"💰 ભાવ: ₹{item['selling_price']}/{item['unit']}"
-            )
-        else:
-            alternatives = find_alternatives(message)
-            bot_msg = f"❌ **{item['name_gu']}** ({item['name_en']}) હાલ ખલાસ છે.\n"
-            if alternatives:
-                bot_msg += "\n🔄 **વિકલ્પ:**\n"
-                for alt in alternatives[:3]:
-                    bot_msg += f"- {alt['name_gu']} ({alt['name_en']}) — ₹{alt['selling_price']}/{alt['unit']}, {alt['quantity']} {alt['unit']} ઉપલબ્ધ\n"
+    if not llm.is_loaded:
+        # Fallback to manual check if model isn't loaded
+        history.append({"role": "user", "content": message})
+        item, found = check_item_in_inventory(message)
+        if found:
+            if item["quantity"] > 0:
+                bot_msg = f"✅ હા! **{item['name_gu']}** ({item['name_en']}) છે.\n📦 જથ્થો: {item['quantity']} {item['unit']}\n💰 ભાવ: ₹{item['selling_price']}/{item['unit']}"
             else:
-                bot_msg += "જલ્દી આવશે. 1-2 દિવસમાં ચેક કરો."
-    elif llm.is_loaded:
-        # Use LLM for complex queries
-        inv = load_inventory()
-        inv_summary = "\n".join(
-            f"- {it['name_gu']}({it['name_en']}): {it['quantity']}{it['unit']}, ₹{it['selling_price']}"
-            for it in inv["items"]
-        )
-        prompt = (
-            f"દુકાનનો સ્ટોક:\n{inv_summary}\n\n"
-            f"ગ્રાહકનો સવાલ: {message}\n\n"
-            f"ગુજરાતીમાં ટૂંકો, helpful જવાબ આપો."
-        )
-        bot_msg = llm.generate(prompt, "query")
+                alts = find_alternatives(message)
+                bot_msg = f"❌ **{item['name_gu']}** હાલ ખલાસ છે.\n"
+                if alts:
+                    bot_msg += "\n🔄 **વિકલ્પ:**\n" + "\n".join([f"- {a['name_gu']} — ₹{a['selling_price']}/{a['unit']}" for a in alts[:3]])
+        else:
+            bot_msg = "🤔 આ વસ્તુ અંગે માહિતી મળતી નથી. ફરી લખો."
     else:
-        bot_msg = (
-            "🤔 આ વસ્તુ અંગે ચોક્કસ માહિતી મળતી નથી.\n"
-            "કૃપા કરીને ગુજરાતી અથવા અંગ્રેજીમાં વસ્તુનું નામ લખો.\n"
-            "ઉદાહરણ: 'ખાંડ', 'Maggi', 'તેલ'"
-        )
+        # Autonomous Agent via Tool Calling! (Best Agent Badge)
+        tools = [{
+            "type": "function",
+            "function": {
+                "name": "check_item_in_inventory",
+                "description": "Check inventory for an item's stock and price.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "item_name": {"type": "string", "description": "The name of the item to check, e.g., 'Maggi', 'ખાંડ'"}
+                    },
+                    "required": ["item_name"]
+                }
+            }
+        }]
+        
+        messages = [{"role": "system", "content": "તમે કિરાણા દુકાનના AI છો. વસ્તુ શોધવા માટે tool નો ઉપયોગ કરો અને ગુજરાતીમાં જવાબ આપો."}]
+        for h in history:
+            messages.append({"role": h["role"], "content": h["content"]})
+        messages.append({"role": "user", "content": message})
+        
+        # Call 1: Decide to use tool
+        response_msg = llm.generate_with_tools(messages, tools)
+        
+        if response_msg and response_msg.get("tool_calls"):
+            tool_call = response_msg["tool_calls"][0]
+            try:
+                args = json.loads(tool_call["function"]["arguments"])
+                item_name = args.get("item_name", message)
+            except:
+                item_name = message
+                
+            tool_result = check_item_in_inventory_tool(item_name)
+            
+            messages.append(response_msg)
+            messages.append({
+                "role": "tool",
+                "name": tool_call["function"]["name"],
+                "content": tool_result
+            })
+            
+            # Call 2: Synthesize final answer from tool result
+            final_msg = llm.generate_with_tools(messages, tools)
+            bot_msg = final_msg.get("content", "Error synthesizing response.")
+        else:
+            bot_msg = response_msg.get("content", "Error processing request.")
+            if not bot_msg:
+                bot_msg = "માફ કરશો, હું સમજી શક્યો નહીં."
 
+    history.append({"role": "user", "content": message})
     history.append({"role": "assistant", "content": bot_msg})
 
     # Keep only last 10 pairs (20 messages)
@@ -803,10 +863,19 @@ with gr.Blocks(
 
 
 # ── Launch ──
+from fastapi.responses import HTMLResponse
+import uvicorn
+
+# Off-Brand Award: Use gr.Server for a custom HTML/JS SaaS landing page
+server = gr.Server()
+
+@server.get("/", response_class=HTMLResponse)
+def read_root():
+    with open("custom_frontend/index.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(f.read())
+
+# Mount our Kirana Saathi dashboard at /app
+app = gr.mount_gradio_app(server, app, path="/app")
+
 if __name__ == "__main__":
-    app.launch(
-        server_name="0.0.0.0",  # Required for HF Spaces
-        server_port=7860,
-        share=False,
-        css=custom_css,
-    )
+    uvicorn.run(app, host="0.0.0.0", port=7860)

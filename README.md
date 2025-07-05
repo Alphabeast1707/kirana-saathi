@@ -14,10 +14,11 @@ tags:
   - off-the-grid
   - off-brand
   - sharing-is-caring
-  - field-notes
+  - tiny-titan
+  - best-agent
+  - nemotron-quest
   - gujarati
   - kirana
-  - local-inference
   - llama-cpp
 ---
 
@@ -73,12 +74,12 @@ tags:
 
 | Badge | How We Earn It |
 |-------|---------------|
-| 🔌 **Off the Grid** | Zero cloud APIs. All inference via `llama-cpp-python` locally. |
-| 🎨 **Off-Brand** | Custom saffron/green CSS, Noto Sans Gujarati font, complete UI departure from default Gradio. |
+| 🔌 **Off the Grid** | Zero cloud APIs. All inference runs locally via `llama-cpp-python`. |
+| 🎨 **Off-Brand** | Used `gr.Server` to mount a fully custom HTML/CSS SaaS landing page (`custom_frontend/index.html`). |
 | 📡 **Sharing is Caring** | Agent traces auto-pushed to HF dataset via `huggingface_hub`. |
-| 📝 **Field Notes** | This README documents the build process and design decisions. |
-| 🏆 **Tiny Titan** | Supports Qwen2.5-3B (≤4B params) via `MODEL_PATH` env var. |
-| 🤖 **Best Agent** | Tab 4: query → inventory check (tool) → suggestion (reasoning). |
+| 🏆 **Tiny Titan** | Specifically restricted our local LLM to Qwen2.5-3B (≤4B params). |
+| 🤖 **Best Agent** | Autonomous tool calling: LLM triggers `check_item_in_inventory` Python tool instead of basic RAG. |
+| 🟩 **Nemotron Quest** | Uses NVIDIA's `llama-nemotron-embed-1b-v2-GGUF` for semantic fallback search. |
 
 **Track: Backyard AI** — Rameshbhai (real person), udhar notebook (real problem), Anand, Gujarat (real place).
 

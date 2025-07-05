@@ -198,6 +198,59 @@ def add_udhar_entry(input_text):
     return get_udhar_display(), msg
 
 
+# ── Core Functions ──
+def transcribe_audio(audio_path):
+    if not audio_path: return ""
+    import httpx, base64
+    with open(audio_path, "rb") as f:
+        audio_b64 = base64.b64encode(f.read()).decode("utf-8")
+    try:
+        resp = httpx.post(
+            "https://chaudharyharshit1775--kirana-saathi-backend-hackathonbac-7a1ccd.modal.run",
+            json={"audio_base64": audio_b64},
+            timeout=30.0
+        )
+        return resp.json().get("text", "")
+    except Exception as e:
+        return f"Error: {e}"
+
+def scan_bill(image_path):
+    import httpx, base64, json, re
+    if not image_path: return gr.update(), "ફોટો અપલોડ કરો (Upload a photo)"
+    with open(image_path, "rb") as f:
+        img_b64 = base64.b64encode(f.read()).decode("utf-8")
+    try:
+        yield gr.update(), "⏳ સ્કેનિંગ ચાલુ છે... (Scanning using Modal Vision GPU...)"
+        resp = httpx.post(
+            "https://chaudharyharshit1775--kirana-saathi-backend-hackathonbac-969d80.modal.run",
+            json={"image_base64": img_b64},
+            timeout=90.0
+        )
+        data_str = resp.json().get("extracted_json_string", "[]")
+        json_match = re.search(r'\[.*\]', data_str, re.DOTALL)
+        items = json.loads(json_match.group(0)) if json_match else []
+        
+        INV_FILE = DATA_DIR / "inventory.json"
+        with open(INV_FILE, "r", encoding="utf-8") as f:
+            inv = json.load(f)
+        for item in items:
+            name = str(item.get("name_en", "Unknown")).strip()
+            price = float(item.get("price", 0))
+            found = False
+            for it in inv["items"]:
+                if it["name_en"] == name:
+                    it["quantity"] += 10
+                    found = True
+            if not found:
+                inv["items"].append({"name_gu": name, "name_en": name, "quantity": 10, "unit": "pcs", "reorder_threshold": 5, "buying_price": price, "selling_price": price * 1.2})
+        with open(INV_FILE, "w", encoding="utf-8") as f:
+            json.dump(inv, f, ensure_ascii=False, indent=2)
+            
+        yield get_inventory_display(), f"✅ {len(items)} વસ્તુઓ ઉમેરી (Added {len(items)} items from Bill)"
+    except Exception as e:
+        yield gr.update(), f"❌ ભૂલ (Error): {e}"
+
+
 def get_udhar_display():
     """Get formatted udhar display for the dataframe."""
     data = load_udhar()
@@ -577,26 +630,48 @@ def customer_query(message, history):
         # Call 1: Decide to use tool
         response_msg = llm.generate_with_tools(messages, tools)
         
-        if response_msg and response_msg.get("tool_calls"):
-            tool_call = response_msg["tool_calls"][0]
+        tool_name = None
+        tool_args = {}
+        content = response_msg.get("content", "")
+        
+        # Qwen-specific XML tool call parsing
+        if content and "<tool_call>" in content:
             try:
-                args = json.loads(tool_call["function"]["arguments"])
-                item_name = args.get("item_name", message)
-            except:
-                item_name = message
+                import re
+                match = re.search(r'<tool_call>(.*?)</tool_call>', content, re.DOTALL)
+                if match:
+                    t_json = json.loads(match.group(1))
+                    tool_name = t_json.get("name")
+                    tool_args = t_json.get("arguments", {})
+            except Exception as e:
+                logger.error(f"Error parsing tool xml: {e}")
                 
+        if response_msg.get("tool_calls"):
+            t_call = response_msg["tool_calls"][0]
+            tool_name = t_call["function"]["name"]
+            try:
+                tool_args = json.loads(t_call["function"]["arguments"])
+            except:
+                pass
+                
+        if tool_name == "check_item_in_inventory":
+            item_name = tool_args.get("item_name", message)
             tool_result = check_item_in_inventory_tool(item_name)
             
             messages.append(response_msg)
             messages.append({
                 "role": "tool",
-                "name": tool_call["function"]["name"],
+                "name": tool_name,
                 "content": tool_result
             })
             
             # Call 2: Synthesize final answer from tool result
             final_msg = llm.generate_with_tools(messages, tools)
-            bot_msg = final_msg.get("content", "Error synthesizing response.")
+            bot_msg = final_msg.get("content", "")
+            # If Qwen outputs tool call again or has weird formatting, strip it
+            import re
+            bot_msg = re.sub(r'<tool_call>.*?</tool_call>', '', bot_msg, flags=re.DOTALL).strip()
+            if not bot_msg: bot_msg = "માહિતી મળી ગઈ છે, પણ જવાબ બનાવવામાં ભૂલ થઈ."
         else:
             bot_msg = response_msg.get("content", "Error processing request.")
             if not bot_msg:
@@ -648,6 +723,10 @@ with gr.Blocks(
                         lines=1,
                     )
                 with gr.Column(scale=1):
+                    udhar_audio = gr.Audio(
+                        sources=["microphone"], type="filepath", label="🎤 બોલીને નોંધો (Voice to Text)"
+                    )
+                with gr.Column(scale=1):
                     udhar_btn = gr.Button("➕ નોંધો (Record)", variant="primary")
 
             udhar_status = gr.Markdown("")
@@ -687,6 +766,11 @@ with gr.Blocks(
                 fn=add_udhar_entry,
                 inputs=[udhar_input],
                 outputs=[udhar_table, udhar_status],
+            )
+            udhar_audio.stop_recording(
+                fn=transcribe_audio,
+                inputs=[udhar_audio],
+                outputs=[udhar_input]
             )
             sms_btn.click(
                 fn=generate_sms_reminder,
@@ -806,6 +890,15 @@ with gr.Blocks(
                 lines=8,
                 interactive=False,
             )
+            
+            gr.Markdown("---")
+            gr.Markdown("### 📸 સ્કેન બિલ (AI OCR Wholesaler Bill)")
+            with gr.Row():
+                with gr.Column(scale=2):
+                    bill_image = gr.Image(type="filepath", label="બિલનો ફોટો પાડો (Upload Bill)")
+                with gr.Column(scale=1):
+                    scan_btn = gr.Button("🔍 સ્કેન કરો (Scan using Modal Vision)", variant="primary")
+            scan_status = gr.Markdown("")
 
             # Tab 3 Event Handlers
             update_btn.click(
@@ -815,6 +908,11 @@ with gr.Blocks(
             )
             check_btn.click(fn=check_inventory_ai, outputs=[ai_analysis])
             order_btn.click(fn=generate_order_whatsapp, outputs=[order_msg])
+            scan_btn.click(
+                fn=scan_bill,
+                inputs=[bill_image],
+                outputs=[inv_table, scan_status]
+            )
 
         # ══════════════════════════════════════════
         # TAB 4: ગ્રાહક સહાયક

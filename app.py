@@ -508,10 +508,14 @@ def check_item_in_inventory(item_query):
     query_lower = item_query.lower().strip()
 
     for it in inv["items"]:
-        if (query_lower in it["name_gu"].lower() or
-            query_lower in it["name_en"].lower() or
-            it["name_gu"].lower() in query_lower or
-            it["name_en"].lower() in query_lower):
+        name_gu = it["name_gu"].lower()
+        name_en = it["name_en"].lower()
+        # Prevent empty or single-letter queries from matching everything
+        if not query_lower or len(query_lower) < 2:
+            continue
+        # Safe substring matching
+        if (query_lower in name_gu or query_lower in name_en or
+            name_gu in query_lower or name_en in query_lower):
             return it, True
 
     return None, False
@@ -566,6 +570,8 @@ def check_item_in_inventory_tool(item_name):
     if found:
         return json.dumps({
             "status": "found",
+            "name_gu": item["name_gu"],
+            "name_en": item["name_en"],
             "quantity": item["quantity"],
             "unit": item["unit"],
             "selling_price": item["selling_price"]
@@ -622,7 +628,10 @@ def customer_query(message, history):
             }
         }]
         
-        messages = [{"role": "system", "content": "તમે કિરાણા દુકાનના AI છો. વસ્તુ શોધવા માટે tool નો ઉપયોગ કરો અને ગુજરાતીમાં જવાબ આપો."}]
+        messages = [{
+            "role": "system", 
+            "content": "You are a helpful Kirana shop assistant. You must use tools to check inventory. Answer the user in short Gujarati sentences. Do not hallucinate or make up random facts. If the tool says 'not_found', tell the user the item is out of stock and suggest the provided alternatives."
+        }]
         for h in history:
             messages.append({"role": h["role"], "content": h["content"]})
         messages.append({"role": "user", "content": message})
@@ -702,7 +711,12 @@ KIRANA_LOGO_SVG = """
 
 with gr.Blocks(
     title="કિરાણા સાથી — Kirana Saathi",
+    css=custom_css,
+    theme=gr.themes.Default(primary_hue="orange", secondary_hue="green")
 ) as app:
+
+    # ── Inject Custom CSS directly to bypass Gradio 6.0 parameter dropping ──
+    gr.HTML(f"<style>{custom_css}</style>")
 
     # ── Header ──
     gr.HTML(KIRANA_LOGO_SVG)
@@ -895,7 +909,7 @@ with gr.Blocks(
             gr.Markdown("### 📸 સ્કેન બિલ (AI OCR Wholesaler Bill)")
             with gr.Row():
                 with gr.Column(scale=2):
-                    bill_image = gr.Image(type="filepath", label="બિલનો ફોટો પાડો (Upload Bill)")
+                    bill_image = gr.Image(type="filepath", label="બિલનો ફોટો પાડો (Upload Bill)", sources=["upload", "webcam", "clipboard"])
                 with gr.Column(scale=1):
                     scan_btn = gr.Button("🔍 સ્કેન કરો (Scan using Modal Vision)", variant="primary")
             scan_status = gr.Markdown("")

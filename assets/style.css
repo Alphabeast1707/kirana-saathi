@@ -1,156 +1,148 @@
 /* ============================================================
    કિરાણા સાથી — Custom Kirana Shop Theme
-   Off-Brand badge 🎨: Complete departure from default Gradio
-   Colors: Saffron (#FF9933) + Deep Green (#138808) + White
-   Font: Noto Sans Gujarati (Google Fonts)
+   Editorial Print / Brutalist Aesthetic
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&family=Space+Grotesk:wght@700&display=swap');
 
 /* ── CSS Custom Properties ── */
 :root {
-    --saffron: #FF9933;
-    --saffron-light: #FFB366;
-    --saffron-dark: #E68A2E;
-    --saffron-glow: rgba(255, 153, 51, 0.15);
-    --green: #138808;
-    --green-light: #1CA00E;
-    --green-dark: #0D6B06;
-    --green-glow: rgba(19, 136, 8, 0.15);
+    --bg-color: #F0EBE0;
+    --card-bg: #FFFFFF;
+    --border-color: #1A1A14;
+    --text-color: #1A1A14;
+    --text-muted: rgba(26, 26, 20, 0.7);
+    --accent-orange: #C8622A;
+    --accent-green: #2D5A3D;
     --white: #FFFFFF;
-    --cream: #FFF8F0;
-    --dark-bg: #0d1117;
-    --dark-card: #161b22;
-    --dark-border: #30363d;
-    --text-primary: #e6edf3;
-    --text-secondary: #8b949e;
-    --red-debt: #f85149;
-    --red-debt-bg: rgba(248, 81, 73, 0.1);
-    --green-clear: #3fb950;
-    --green-clear-bg: rgba(63, 185, 80, 0.1);
-    --radius: 12px;
-    --radius-sm: 8px;
-    --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    --font-heading: 'Space Grotesk', 'Noto Sans Gujarati', sans-serif;
+    --font-body: 'DM Sans', 'Noto Sans Gujarati', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    
+    --border-width: 3px;
+    --shadow-flat: 6px 6px 0px var(--border-color);
+    --shadow-flat-sm: 3px 3px 0px var(--border-color);
+    --radius: 0px;
 }
 
 /* ── Global Reset & Base ── */
-.gradio-container {
-    font-family: 'Noto Sans Gujarati', 'Segoe UI', system-ui, sans-serif !important;
-    background: var(--dark-bg) !important;
-    color: var(--text-primary) !important;
+body, .gradio-container {
+    font-family: var(--font-body) !important;
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
     max-width: 100% !important;
     padding: 0 !important;
 }
 
+h1, h2, h3, h4, h5, h6, .markdown h1, .markdown h2, .markdown h3 {
+    font-family: var(--font-heading) !important;
+    font-weight: 700 !important;
+    color: var(--text-color) !important;
+    letter-spacing: -0.5px;
+    text-transform: uppercase;
+}
+
 /* ── Header Banner ── */
 .kirana-header {
-    background: linear-gradient(135deg, var(--saffron) 0%, var(--saffron-dark) 50%, var(--green) 100%);
-    padding: 24px 20px;
+    background-color: var(--card-bg);
+    padding: 40px 20px;
     text-align: center;
-    position: relative;
-    overflow: hidden;
-    border-bottom: 3px solid var(--green);
+    border-bottom: var(--border-width) solid var(--border-color);
+    /* Simple dot pattern for print aesthetic */
+    background-image: radial-gradient(var(--border-color) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: 0 0;
 }
 
-.kirana-header::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-    animation: shimmer 8s ease-in-out infinite;
-}
-
-@keyframes shimmer {
-    0%, 100% { transform: translateX(-30%) translateY(-30%); }
-    50% { transform: translateX(30%) translateY(30%); }
+.kirana-header-content {
+    background-color: var(--card-bg);
+    display: inline-block;
+    padding: 20px 40px;
+    border: var(--border-width) solid var(--border-color);
+    box-shadow: var(--shadow-flat);
 }
 
 .kirana-header h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    color: white;
-    margin: 0;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    position: relative;
-    z-index: 1;
+    font-size: 3rem !important;
+    margin: 0 0 10px 0 !important;
+    line-height: 1;
 }
 
 .kirana-header p {
-    color: rgba(255,255,255,0.9);
-    font-size: 0.95rem;
-    margin: 6px 0 0;
-    position: relative;
-    z-index: 1;
+    font-family: var(--font-mono) !important;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0;
+    color: var(--text-muted);
 }
 
 /* ── Tab Navigation ── */
 .tabs {
-    background: var(--dark-card) !important;
-    border-bottom: 1px solid var(--dark-border) !important;
+    background-color: transparent !important;
+    border: none !important;
 }
 
 .tab-nav {
-    border: none !important;
-    background: transparent !important;
+    border-bottom: var(--border-width) solid var(--border-color) !important;
+    background: var(--bg-color) !important;
     gap: 0 !important;
+    padding-top: 20px !important;
 }
 
 .tab-nav button {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    font-size: 0.95rem !important;
-    font-weight: 500 !important;
-    color: var(--text-secondary) !important;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 3px solid transparent !important;
-    padding: 14px 20px !important;
-    transition: var(--transition) !important;
-    white-space: nowrap !important;
+    font-family: var(--font-heading) !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    color: var(--text-color) !important;
+    background: var(--card-bg) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-bottom: none !important;
+    padding: 12px 24px !important;
+    margin-right: -3px !important;
+    text-transform: uppercase;
 }
 
 .tab-nav button:hover {
-    color: var(--saffron-light) !important;
-    background: var(--saffron-glow) !important;
+    background-color: var(--accent-orange) !important;
+    color: var(--white) !important;
 }
 
 .tab-nav button.selected {
-    color: var(--saffron) !important;
-    border-bottom-color: var(--saffron) !important;
-    background: var(--saffron-glow) !important;
-    font-weight: 600 !important;
+    background-color: var(--accent-green) !important;
+    color: var(--white) !important;
+    border-bottom: var(--border-width) solid var(--accent-green) !important;
+    margin-bottom: -3px !important;
+    z-index: 10;
 }
 
 /* ── Tab Content Areas ── */
 .tabitem {
-    background: var(--dark-bg) !important;
-    padding: 20px !important;
-    animation: fadeIn 0.4s ease-out;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    background-color: var(--bg-color) !important;
+    padding: 40px 20px !important;
+    border: none !important;
 }
 
 /* ── Card Panels ── */
 .panel, .block, .form {
-    background: var(--dark-card) !important;
-    border: 1px solid var(--dark-border) !important;
-    border-radius: var(--radius) !important;
-    overflow: hidden;
+    background-color: var(--card-bg) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 0 !important;
+    box-shadow: var(--shadow-flat) !important;
+    margin-bottom: 24px !important;
 }
 
 /* ── Section Labels ── */
 .block > label > span,
 .block > .label-wrap > span {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    color: var(--text-primary) !important;
-    font-weight: 500 !important;
-    font-size: 0.95rem !important;
+    font-family: var(--font-heading) !important;
+    color: var(--accent-orange) !important;
+    font-weight: 700 !important;
+    font-size: 1rem !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 /* ── Input Fields ── */
@@ -159,14 +151,15 @@
 input[type="text"],
 input[type="number"],
 textarea {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    background: var(--dark-bg) !important;
-    color: var(--text-primary) !important;
-    border: 1px solid var(--dark-border) !important;
-    border-radius: var(--radius-sm) !important;
+    font-family: var(--font-mono) !important;
+    background-color: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 0 !important;
     padding: 12px 14px !important;
     font-size: 1rem !important;
-    transition: var(--transition) !important;
+    box-shadow: none !important;
+    transition: box-shadow 0.1s;
 }
 
 .textbox textarea:focus,
@@ -174,288 +167,180 @@ textarea {
 input[type="text"]:focus,
 input[type="number"]:focus,
 textarea:focus {
-    border-color: var(--saffron) !important;
-    box-shadow: 0 0 0 3px var(--saffron-glow) !important;
+    box-shadow: var(--shadow-flat-sm) !important;
     outline: none !important;
 }
 
-/* ── Buttons — Primary (Saffron) ── */
+/* ── Buttons — Primary (Green) ── */
 .primary-btn,
 button.primary {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    background: linear-gradient(135deg, var(--saffron), var(--saffron-dark)) !important;
-    color: white !important;
-    border: none !important;
-    border-radius: var(--radius-sm) !important;
-    padding: 12px 24px !important;
-    font-size: 1rem !important;
-    font-weight: 600 !important;
+    font-family: var(--font-heading) !important;
+    background-color: var(--accent-green) !important;
+    color: var(--white) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 0 !important;
+    padding: 14px 24px !important;
+    font-size: 1.1rem !important;
+    text-transform: uppercase;
     cursor: pointer !important;
-    transition: var(--transition) !important;
-    box-shadow: 0 2px 8px rgba(255, 153, 51, 0.3) !important;
-    min-height: 44px !important; /* Mobile-friendly touch target */
+    box-shadow: var(--shadow-flat) !important;
+    transition: transform 0.1s, box-shadow 0.1s !important;
 }
 
 .primary-btn:hover,
 button.primary:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 4px 16px rgba(255, 153, 51, 0.4) !important;
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 8px 8px 0px var(--border-color) !important;
 }
 
 .primary-btn:active,
 button.primary:active {
-    transform: translateY(0) !important;
+    transform: translate(4px, 4px) !important;
+    box-shadow: 0px 0px 0px var(--border-color) !important;
 }
 
-/* ── Buttons — Secondary (Green) ── */
+/* ── Buttons — Secondary (Orange) ── */
 .secondary-btn,
 button.secondary {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    background: linear-gradient(135deg, var(--green), var(--green-dark)) !important;
-    color: white !important;
-    border: none !important;
-    border-radius: var(--radius-sm) !important;
-    padding: 12px 24px !important;
-    font-size: 1rem !important;
-    font-weight: 600 !important;
+    font-family: var(--font-heading) !important;
+    background-color: var(--accent-orange) !important;
+    color: var(--white) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 0 !important;
+    padding: 14px 24px !important;
+    font-size: 1.1rem !important;
+    text-transform: uppercase;
     cursor: pointer !important;
-    transition: var(--transition) !important;
-    box-shadow: 0 2px 8px rgba(19, 136, 8, 0.3) !important;
-    min-height: 44px !important;
+    box-shadow: var(--shadow-flat) !important;
+    transition: transform 0.1s, box-shadow 0.1s !important;
 }
 
 .secondary-btn:hover,
 button.secondary:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 4px 16px rgba(19, 136, 8, 0.4) !important;
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 8px 8px 0px var(--border-color) !important;
 }
 
-/* ── Generic button override ── */
-button, .btn {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    border-radius: var(--radius-sm) !important;
-    transition: var(--transition) !important;
-    min-height: 44px !important;
+.secondary-btn:active,
+button.secondary:active {
+    transform: translate(4px, 4px) !important;
+    box-shadow: 0px 0px 0px var(--border-color) !important;
 }
 
 /* ── Dropdown ── */
 .dropdown, select, .wrap > .wrap {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    background: var(--dark-bg) !important;
-    color: var(--text-primary) !important;
-    border: 1px solid var(--dark-border) !important;
-    border-radius: var(--radius-sm) !important;
+    font-family: var(--font-body) !important;
+    background-color: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 0 !important;
+    font-weight: 500 !important;
 }
 
 /* ── DataFrames / Tables ── */
 .dataframe, table {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    border-radius: var(--radius) !important;
-    overflow: hidden !important;
+    font-family: var(--font-mono) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 0 !important;
+    box-shadow: var(--shadow-flat) !important;
+    background-color: var(--card-bg) !important;
+    border-collapse: collapse !important;
+    font-size: 0.95rem;
 }
 
 table th {
-    background: linear-gradient(135deg, var(--saffron), var(--saffron-dark)) !important;
-    color: white !important;
-    font-weight: 600 !important;
-    padding: 12px 16px !important;
-    text-align: right !important;
-    border: none !important;
+    font-family: var(--font-heading) !important;
+    background-color: var(--accent-green) !important;
+    color: var(--white) !important;
+    text-transform: uppercase;
+    padding: 14px 16px !important;
+    border-bottom: var(--border-width) solid var(--border-color) !important;
+    border-right: var(--border-width) solid var(--border-color) !important;
+    letter-spacing: 0.5px;
 }
 
 table td {
-    background: var(--dark-card) !important;
-    color: var(--text-primary) !important;
-    padding: 10px 16px !important;
-    border-bottom: 1px solid var(--dark-border) !important;
+    background-color: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    padding: 12px 16px !important;
+    border-bottom: var(--border-width) solid var(--border-color) !important;
+    border-right: var(--border-width) solid var(--border-color) !important;
 }
 
 table tr:hover td {
-    background: rgba(255, 153, 51, 0.05) !important;
+    background-color: rgba(200, 98, 42, 0.1) !important; /* light orange tint */
 }
 
 /* ── Chatbot ── */
 .chatbot {
-    background: var(--dark-card) !important;
-    border: 1px solid var(--dark-border) !important;
-    border-radius: var(--radius) !important;
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
+    background-color: var(--card-bg) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 0 !important;
+    box-shadow: var(--shadow-flat) !important;
 }
 
 .chatbot .message {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    border-radius: var(--radius-sm) !important;
-    padding: 12px 16px !important;
-    line-height: 1.6 !important;
+    border-radius: 0 !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    padding: 16px 20px !important;
+    box-shadow: var(--shadow-flat-sm) !important;
+    margin-bottom: 20px !important;
+    font-size: 1.05rem;
 }
 
 .chatbot .bot {
-    background: var(--green-glow) !important;
-    border-left: 3px solid var(--green) !important;
+    background-color: var(--card-bg) !important;
+    margin-right: 40px !important;
 }
 
 .chatbot .user {
-    background: var(--saffron-glow) !important;
-    border-right: 3px solid var(--saffron) !important;
+    background-color: var(--accent-orange) !important;
+    color: var(--white) !important;
+    margin-left: 40px !important;
 }
 
-/* ── Markdown Output ── */
-.markdown, .prose {
-    font-family: 'Noto Sans Gujarati', sans-serif !important;
-    color: var(--text-primary) !important;
-    line-height: 1.8 !important;
-}
-
-.markdown h1, .markdown h2, .markdown h3 {
-    color: var(--saffron) !important;
-    font-weight: 600 !important;
-}
-
-.markdown strong, .markdown b {
-    color: var(--saffron-light) !important;
+.chatbot .user * {
+    color: var(--white) !important;
 }
 
 /* ── Status Indicators ── */
 .debt-red {
-    color: var(--red-debt) !important;
-    background: var(--red-debt-bg);
+    color: var(--white) !important;
+    background-color: var(--accent-orange);
     padding: 4px 10px;
-    border-radius: 20px;
-    font-weight: 600;
+    border: var(--border-width) solid var(--border-color);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
 }
 
 .clear-green {
-    color: var(--green-clear) !important;
-    background: var(--green-clear-bg);
+    color: var(--white) !important;
+    background-color: var(--accent-green);
     padding: 4px 10px;
-    border-radius: 20px;
-    font-weight: 600;
-}
-
-/* ── Low Stock Warning ── */
-.low-stock {
-    animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
-}
-
-/* ── Accordion / Group ── */
-.accordion {
-    background: var(--dark-card) !important;
-    border: 1px solid var(--dark-border) !important;
-    border-radius: var(--radius) !important;
+    border: var(--border-width) solid var(--border-color);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
 }
 
 /* ── Footer ── */
 .kirana-footer {
     text-align: center;
-    padding: 16px;
-    color: var(--text-secondary);
-    font-size: 0.8rem;
-    border-top: 1px solid var(--dark-border);
-    margin-top: 20px;
-}
-
-/* ── Scrollbar ── */
-::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-
-::-webkit-scrollbar-track {
-    background: var(--dark-bg);
-}
-
-::-webkit-scrollbar-thumb {
-    background: var(--dark-border);
-    border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: var(--saffron);
-}
-
-/* ── Mobile Responsive ── */
-@media (max-width: 768px) {
-    .kirana-header h1 {
-        font-size: 1.5rem;
-    }
-
-    .kirana-header p {
-        font-size: 0.85rem;
-    }
-
-    .tab-nav button {
-        font-size: 0.8rem !important;
-        padding: 10px 12px !important;
-    }
-
-    .tabitem {
-        padding: 12px !important;
-    }
-
-    button.primary, button.secondary {
-        width: 100% !important;
-        padding: 14px !important;
-    }
-
-    table th, table td {
-        padding: 8px 10px !important;
-        font-size: 0.85rem !important;
-    }
-}
-
-/* ── Number Highlight ── */
-.rupee {
+    padding: 30px;
+    font-family: var(--font-mono);
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    border-top: var(--border-width) solid var(--border-color);
+    margin-top: 40px;
+    background-color: var(--card-bg);
+    color: var(--text-color);
 }
 
-/* ── Glassmorphism Card ── */
-.glass-card {
-    background: rgba(22, 27, 34, 0.8);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 153, 51, 0.15);
-    border-radius: var(--radius);
-    padding: 20px;
-    box-shadow: var(--shadow);
-}
-
-/* ── Profit Verdict Styles ── */
-.verdict-good {
-    background: linear-gradient(135deg, rgba(19, 136, 8, 0.15), rgba(63, 185, 80, 0.1)) !important;
-    border: 1px solid var(--green) !important;
-    border-radius: var(--radius) !important;
-    padding: 16px !important;
-}
-
-.verdict-bad {
-    background: linear-gradient(135deg, rgba(248, 81, 73, 0.15), rgba(248, 81, 73, 0.1)) !important;
-    border: 1px solid var(--red-debt) !important;
-    border-radius: var(--radius) !important;
-    padding: 16px !important;
-}
-
-/* ── WhatsApp Message Box ── */
-.whatsapp-msg {
-    background: #1a2e1a !important;
-    border: 1px solid #2d5a2d !important;
-    border-radius: var(--radius) !important;
-    padding: 16px !important;
-    font-family: 'Noto Sans Gujarati', monospace !important;
-    white-space: pre-wrap;
-    line-height: 1.6;
-}
-
-/* ── Loading State ── */
-.generating {
-    border-color: var(--saffron) !important;
-}
-
-.generating::after {
-    background: linear-gradient(90deg, transparent, var(--saffron-glow), transparent) !important;
+/* Audio & Image Component Customization */
+.audio-container, .image-container {
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 0 !important;
+    background-color: var(--card-bg) !important;
 }

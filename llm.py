@@ -147,7 +147,7 @@ class KiranaLLM:
                     messages=messages,
                     tools=tools,
                     max_tokens=256,
-                    temperature=0.7,
+                    temperature=0.1,
                 )
                 return response["choices"][0]["message"]
         except Exception as e:

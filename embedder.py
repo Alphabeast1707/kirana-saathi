@@ -68,7 +68,11 @@ class NemotronEmbedder:
         if not self.model:
             return None
         result = self.model.create_embedding(text)
-        return result['data'][0]['embedding']
+        emb = np.array(result['data'][0]['embedding'])
+        # If model returns token-level embeddings (e.g. seq_len x hidden_dim), mean pool them
+        if len(emb.shape) > 1:
+            emb = np.mean(emb, axis=0)
+        return emb
 
     def search_inventory(self, query: str, top_k=3):
         """Semantic search for inventory items."""
@@ -76,7 +80,7 @@ class NemotronEmbedder:
             return []
             
         query_emb = self.embed(query)
-        if not query_emb: return []
+        if query_emb is None: return []
         
         scores = []
         for name_gu, item_emb in self.item_embeddings.items():

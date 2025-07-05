@@ -41,6 +41,36 @@
           "type": "payment"
         }
       ]
+    },
+    {
+      "name": "સુરેશભાઈ",
+      "balance": 150,
+      "transactions": [
+        {
+          "date": "2026-06-15",
+          "amount": 150,
+          "item": "સુરેશભાઈ 150 ઉધાર",
+          "type": "udhar"
+        }
+      ]
+    },
+    {
+      "name": "ne",
+      "balance": 1000,
+      "transactions": [
+        {
+          "date": "2026-06-15",
+          "amount": 500,
+          "item": "Raju ne 500 rupiya aapo chhe",
+          "type": "udhar"
+        },
+        {
+          "date": "2026-06-15",
+          "amount": 500,
+          "item": "Raju ne 500 rupiya aapo chhe",
+          "type": "udhar"
+        }
+      ]
     }
   ]
 }

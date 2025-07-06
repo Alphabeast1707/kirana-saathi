@@ -621,7 +621,7 @@ def customer_query(message, history):
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "item_name": {"type": "string", "description": "The name of the item to check, e.g., 'Maggi', 'ખાંડ'"}
+                        "item_name": {"type": "string", "description": "The name of the item to check, e.g., 'Maggi', 'milk', 'biscuit'"}
                     },
                     "required": ["item_name"]
                 }
@@ -682,7 +682,18 @@ def customer_query(message, history):
             bot_msg = re.sub(r'<tool_call>.*?</tool_call>', '', bot_msg, flags=re.DOTALL).strip()
             if not bot_msg: bot_msg = "માહિતી મળી ગઈ છે, પણ જવાબ બનાવવામાં ભૂલ થઈ."
         else:
-            bot_msg = response_msg.get("content", "Error processing request.")
+            # LLM failed to trigger tool. Fallback: manually trigger the tool using the raw message
+            tool_result = check_item_in_inventory_tool(message)
+            messages.append({
+                "role": "tool",
+                "name": "check_item_in_inventory",
+                "content": tool_result
+            })
+            final_msg = llm.generate_with_tools(messages, tools)
+            bot_msg = final_msg.get("content", "")
+            import re
+            bot_msg = re.sub(r'<tool_call>.*?</tool_call>', '', bot_msg, flags=re.DOTALL).strip()
+            
             if not bot_msg:
                 bot_msg = "માફ કરશો, હું સમજી શક્યો નહીં."
 

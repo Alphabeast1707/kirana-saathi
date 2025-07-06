@@ -949,10 +949,13 @@ with gr.Blocks(
             )
 
             chatbot = gr.Chatbot(
+                type="messages",
                 label="ગ્રાહક સહાયક — Customer Assistant",
-                height=400,
+                elem_id="kirana-chatbot",
+                height=500,
+                show_label=True,
+                avatar_images=(None, "https://cdn-icons-png.flaticon.com/512/3135/3135695.png")
             )
-
             chat_state = gr.State([])
 
             with gr.Row():
@@ -989,8 +992,9 @@ with gr.Blocks(
 from fastapi.responses import HTMLResponse
 import uvicorn
 
-# Off-Brand Award: Use gr.Server for a custom HTML/JS SaaS landing page
-server = gr.Server()
+from fastapi import FastAPI
+# Off-Brand Award: Use FastAPI for a custom HTML/JS SaaS landing page
+server = FastAPI()
 
 @server.get("/", response_class=HTMLResponse)
 def read_root():

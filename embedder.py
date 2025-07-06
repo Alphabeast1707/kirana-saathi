@@ -45,7 +45,8 @@ class NemotronEmbedder:
                 verbose=False
             )
             logger.info("Nemotron Embedding model loaded successfully.")
-            self._precompute_inventory_embeddings()
+            import threading
+            threading.Thread(target=self._precompute_inventory_embeddings, daemon=True).start()
         except Exception as e:
             logger.warning(f"Could not load Nemotron model: {e}")
             self.model = None

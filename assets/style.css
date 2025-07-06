@@ -126,7 +126,7 @@ h1, h2, h3, h4, h5, h6, .markdown h1, .markdown h2, .markdown h3 {
 }
 
 /* ── Card Panels ── */
-.panel, .block, .form {
+.form {
     background-color: var(--card-bg) !important;
     border: var(--border-width) solid var(--border-color) !important;
     border-radius: 0 !important;
@@ -135,8 +135,9 @@ h1, h2, h3, h4, h5, h6, .markdown h1, .markdown h2, .markdown h3 {
 }
 
 /* ── Section Labels ── */
-.block > label > span,
-.block > .label-wrap > span {
+label > span,
+.label-wrap > span,
+.block-title {
     font-family: var(--font-heading) !important;
     color: var(--accent-orange) !important;
     font-weight: 700 !important;
@@ -238,7 +239,7 @@ button.secondary:active {
 }
 
 /* ── DataFrames / Tables ── */
-.dataframe, table {
+.dataframe, table, .table-wrap {
     font-family: var(--font-mono) !important;
     border: var(--border-width) solid var(--border-color) !important;
     border-radius: 0 !important;
@@ -248,16 +249,22 @@ button.secondary:active {
     font-size: 0.95rem;
 }
 
-table th {
+table th, table thead th, .table-wrap th {
     font-family: var(--font-heading) !important;
-    background-color: var(--accent-green) !important;
-    color: var(--white) !important;
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
     text-transform: uppercase;
     padding: 14px 16px !important;
     border-bottom: var(--border-width) solid var(--border-color) !important;
     border-right: var(--border-width) solid var(--border-color) !important;
     letter-spacing: 0.5px;
 }
+
+table th *, table thead th * {
+    color: var(--text-color) !important;
+}
+
+
 
 table td {
     background-color: var(--card-bg) !important;

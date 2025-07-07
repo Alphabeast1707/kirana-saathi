@@ -1000,8 +1000,8 @@ def read_root():
     with open("custom_frontend/index.html", "r", encoding="utf-8") as f:
         return HTMLResponse(f.read())
 
-# Mount our Kirana Saathi dashboard at /app
-app = gr.mount_gradio_app(server, app, path="/app")
+# Mount our Kirana Saathi dashboard at /dashboard
+app = gr.mount_gradio_app(server, app, path="/dashboard")
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=7860)
+    uvicorn.run(server, host="0.0.0.0", port=7860)

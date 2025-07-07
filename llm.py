@@ -86,6 +86,7 @@ class KiranaLLM:
                 model_path=model_path,
                 n_ctx=2048,
                 n_gpu_layers=0,  # CPU-only for HF Space free tier
+                n_threads=2,     # Optimize for HF Free tier vCPUs
                 verbose=False,
             )
             self.model_name = os.path.basename(model_path)

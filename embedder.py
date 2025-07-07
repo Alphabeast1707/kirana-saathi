@@ -42,6 +42,9 @@ class NemotronEmbedder:
             self.model = Llama(
                 model_path=model_path,
                 embedding=True,
+                n_ctx=512,
+                n_gpu_layers=0,
+                n_threads=2,
                 verbose=False
             )
             logger.info("Nemotron Embedding model loaded successfully.")

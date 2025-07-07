@@ -212,7 +212,8 @@ def transcribe_audio(audio_path):
         )
         return resp.json().get("text", "")
     except Exception as e:
-        return f"Error: {e}"
+        logger.error(f"Voice Transcription failed (Modal backend might be down/cold): {e}")
+        return "⚠️ વોઇસ સર્વિસ હાલ બંધ છે. કૃપા કરીને ટાઈપ કરો. (Voice service is currently offline. Please type.)"
 
 def scan_bill(image_path):
     import httpx, base64, json, re

@@ -633,8 +633,9 @@ def customer_query(message, history):
             "role": "system", 
             "content": "You are a helpful Kirana shop assistant. You must use tools to check inventory. Answer the user in short Gujarati sentences. Do not hallucinate or make up random facts. If the tool says 'not_found', tell the user the item is out of stock and suggest the provided alternatives."
         }]
-        for h in history:
-            messages.append({"role": h["role"], "content": h["content"]})
+        for user_m, bot_m in history:
+            messages.append({"role": "user", "content": user_m})
+            messages.append({"role": "assistant", "content": bot_m})
         messages.append({"role": "user", "content": message})
         
         # Call 1: Decide to use tool
@@ -698,12 +699,11 @@ def customer_query(message, history):
             except:
                 bot_msg = "માફ કરશો, હું સમજી શક્યો નહીં."
 
-    history.append({"role": "user", "content": message})
-    history.append({"role": "assistant", "content": bot_msg})
+    history.append([message, bot_msg])
 
     # Keep only last 10 pairs (20 messages)
-    if len(history) > 20:
-        history = history[-20:]
+    if len(history) > 10:
+        history = history[-10:]
 
     return history, history
 
@@ -950,7 +950,6 @@ with gr.Blocks(
             )
 
             chatbot = gr.Chatbot(
-                type="messages",
                 label="ગ્રાહક સહાયક — Customer Assistant",
                 elem_id="kirana-chatbot",
                 height=500,

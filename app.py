@@ -666,36 +666,36 @@ def customer_query(message, history):
                 
         if tool_name == "check_item_in_inventory":
             item_name = tool_args.get("item_name", message)
+            
+            # Autonomous execution
             tool_result = check_item_in_inventory_tool(item_name)
             
-            messages.append(response_msg)
-            messages.append({
-                "role": "tool",
-                "name": tool_name,
-                "content": tool_result
-            })
-            
-            # Call 2: Synthesize final answer from tool result
-            final_msg = llm.generate_with_tools(messages, tools)
-            bot_msg = final_msg.get("content", "")
-            # If Qwen outputs tool call again or has weird formatting, strip it
-            import re
-            bot_msg = re.sub(r'<tool_call>.*?</tool_call>', '', bot_msg, flags=re.DOTALL).strip()
-            if not bot_msg: bot_msg = "માહિતી મળી ગઈ છે, પણ જવાબ બનાવવામાં ભૂલ થઈ."
+            # Bypass slow LLM Call 2: Format natively!
+            try:
+                res_json = json.loads(tool_result)
+                if res_json["status"] == "found":
+                    bot_msg = f"✅ હા! **{res_json['name_gu']}** છે.\n📦 જથ્થો: {res_json['quantity']} {res_json['unit']}\n💰 ભાવ: ₹{res_json['selling_price']}/{res_json['unit']}"
+                else:
+                    alts = res_json.get("alternatives", [])
+                    bot_msg = f"❌ માફ કરશો, આ વસ્તુ હાલ ખલાસ છે.\n"
+                    if alts:
+                        bot_msg += "\n🔄 **વિકલ્પ:**\n" + "\n".join([f"- {a['name']} — ₹{a['price']}" for a in alts])
+            except:
+                bot_msg = "માહિતી મળી ગઈ છે, પણ જવાબ બનાવવામાં ભૂલ થઈ."
+                
         else:
             # LLM failed to trigger tool. Fallback: manually trigger the tool using the raw message
             tool_result = check_item_in_inventory_tool(message)
-            messages.append({
-                "role": "tool",
-                "name": "check_item_in_inventory",
-                "content": tool_result
-            })
-            final_msg = llm.generate_with_tools(messages, tools)
-            bot_msg = final_msg.get("content", "")
-            import re
-            bot_msg = re.sub(r'<tool_call>.*?</tool_call>', '', bot_msg, flags=re.DOTALL).strip()
-            
-            if not bot_msg:
+            try:
+                res_json = json.loads(tool_result)
+                if res_json["status"] == "found":
+                    bot_msg = f"✅ હા! **{res_json['name_gu']}** છે.\n📦 જથ્થો: {res_json['quantity']} {res_json['unit']}\n💰 ભાવ: ₹{res_json['selling_price']}/{res_json['unit']}"
+                else:
+                    alts = res_json.get("alternatives", [])
+                    bot_msg = f"❌ માફ કરશો, આ વસ્તુ હાલ ખલાસ છે.\n"
+                    if alts:
+                        bot_msg += "\n🔄 **વિકલ્પ:**\n" + "\n".join([f"- {a['name']} — ₹{a['price']}" for a in alts])
+            except:
                 bot_msg = "માફ કરશો, હું સમજી શક્યો નહીં."
 
     history.append({"role": "user", "content": message})

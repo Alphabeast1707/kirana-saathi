@@ -147,8 +147,9 @@ class KiranaLLM:
                 response = self.model.create_chat_completion(
                     messages=messages,
                     tools=tools,
-                    max_tokens=256,
+                    max_tokens=64,
                     temperature=0.1,
+                    top_p=0.9,
                 )
                 return response["choices"][0]["message"]
         except Exception as e:

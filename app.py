@@ -950,6 +950,7 @@ with gr.Blocks(
             )
 
             chatbot = gr.Chatbot(
+                type="messages",
                 label="ગ્રાહક સહાયક — Customer Assistant",
                 elem_id="kirana-chatbot",
                 height=500,

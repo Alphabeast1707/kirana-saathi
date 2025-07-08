@@ -39,14 +39,18 @@ class NemotronEmbedder:
                 filename=DEFAULT_EMBED_FILE,
             )
             from llama_cpp import Llama
-            self.model = Llama(
-                model_path=model_path,
-                embedding=True,
-                n_ctx=512,
-                n_gpu_layers=0,
-                n_threads=2,
-                verbose=False
-            )
+            is_hf = "SPACE_ID" in os.environ
+            kwargs = {
+                "model_path": model_path,
+                "embedding": True,
+                "n_ctx": 512,
+                "n_gpu_layers": 0 if is_hf else -1,
+                "verbose": False
+            }
+            if is_hf:
+                kwargs["n_threads"] = 2
+                
+            self.model = Llama(**kwargs)
             logger.info("Nemotron Embedding model loaded successfully.")
             import threading
             threading.Thread(target=self._precompute_inventory_embeddings, daemon=True).start()

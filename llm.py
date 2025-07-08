@@ -81,14 +81,17 @@ class KiranaLLM:
         try:
             from llama_cpp import Llama
 
-            logger.info(f"Loading model from: {model_path}")
-            self.model = Llama(
-                model_path=model_path,
-                n_ctx=2048,
-                n_gpu_layers=0,  # CPU-only for HF Space free tier
-                n_threads=2,     # Optimize for HF Free tier vCPUs
-                verbose=False,
-            )
+            is_hf = "SPACE_ID" in os.environ
+            kwargs = {
+                "model_path": model_path,
+                "n_ctx": 2048,
+                "n_gpu_layers": 0 if is_hf else -1,  # -1 enables Apple Silicon Metal GPU locally!
+                "verbose": False,
+            }
+            if is_hf:
+                kwargs["n_threads"] = 2  # Optimize for HF Free Tier 2 vCPUs
+                
+            self.model = Llama(**kwargs)
             self.model_name = os.path.basename(model_path)
             logger.info(f"Model loaded: {self.model_name}")
         except Exception as e:

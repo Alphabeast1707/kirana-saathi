@@ -11,12 +11,13 @@ license: mit
 tags:
   - build-small-hackathon
   - backyard-ai
-  - off-the-grid
-  - off-brand
-  - sharing-is-caring
-  - tiny-titan
-  - best-agent
-  - nemotron-quest
+  - achievement:offgrid
+  - achievement:offbrand
+  - achievement:fieldnotes
+  - achievement:sharingiscaring
+  - achievement:tinytitan
+  - achievement:bestagent
+  - achievement:nemotron
   - gujarati
   - kirana
   - llama-cpp

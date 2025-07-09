@@ -31,6 +31,12 @@ tags:
 
 ---
 
+### 🏆 Hackathon Links
+- **📺 Demo Video:** [Link to your YouTube/Vimeo/Social video here]
+- **🐦 Social Media Post:** [Link to your Twitter/X/LinkedIn post here]
+
+---
+
 ## 🎯 The Problem
 
 **Rameshbhai** runs a small kirana (grocery) shop in **Anand, Gujarat**. He speaks Gujarati, knows basic Hindi, no English. Every day he:

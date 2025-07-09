@@ -208,7 +208,7 @@ def transcribe_audio(audio_path):
         resp = httpx.post(
             "https://chaudharyharshit1775--kirana-saathi-backend-hackathonbac-7a1ccd.modal.run",
             json={"audio_base64": audio_b64},
-            timeout=30.0
+            timeout=180.0
         )
         return resp.json().get("text", "")
     except Exception as e:
@@ -225,7 +225,7 @@ def scan_bill(image_path):
         resp = httpx.post(
             "https://chaudharyharshit1775--kirana-saathi-backend-hackathonbac-969d80.modal.run",
             json={"image_base64": img_b64},
-            timeout=90.0
+            timeout=180.0
         )
         data_str = resp.json().get("extracted_json_string", "[]")
         json_match = re.search(r'\[.*\]', data_str, re.DOTALL)

@@ -58,6 +58,10 @@ class KiranaLLM:
             # No path set — try auto-download from HF Hub
             self._try_download_model()
 
+    @property
+    def is_loaded(self):
+        return self.model is not None
+
     def _try_download_model(self):
         """Download GGUF model from HuggingFace Hub (one-time weight fetch, NOT inference API)."""
         try:

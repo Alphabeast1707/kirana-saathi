@@ -286,30 +286,6 @@ table tr:hover td {
     box-shadow: var(--shadow-flat) !important;
 }
 
-.chatbot .message {
-    border-radius: 0 !important;
-    border: var(--border-width) solid var(--border-color) !important;
-    padding: 16px 20px !important;
-    box-shadow: var(--shadow-flat-sm) !important;
-    margin-bottom: 20px !important;
-    font-size: 1.05rem;
-}
-
-.chatbot .bot {
-    background-color: var(--card-bg) !important;
-    margin-right: 40px !important;
-}
-
-.chatbot .user {
-    background-color: var(--accent-orange) !important;
-    color: var(--white) !important;
-    margin-left: 40px !important;
-}
-
-.chatbot .user * {
-    color: var(--white) !important;
-}
-
 /* ── Status Indicators ── */
 .debt-red {
     color: var(--white) !important;

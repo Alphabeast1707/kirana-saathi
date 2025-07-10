@@ -33,8 +33,8 @@ tags:
 ---
 
 ### 🏆 Hackathon Links
-- **📺 Demo Video:** [Link to your YouTube/Vimeo/Social video here]
-- **🐦 Social Media Post:** [Link to your Twitter/X/LinkedIn post here]
+- **📺 Demo Video:** [YouTube Demo](https://youtu.be/zHIPycE1nMo)
+- **🐦 Social Media Posts:** [X (Twitter)](https://x.com/HARSHIT88276848/status/2066681797346459680) | [LinkedIn](https://www.linkedin.com/posts/harshit-chaudhary-33b8141ab_buildssmallhackathon-huggingface-artificialintelligence-ugcPost-7472451071450271744-CjCL/)
 
 ---
 

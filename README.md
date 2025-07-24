@@ -77,6 +77,15 @@ tags:
 
 ---
 
+## 📸 Screenshots
+
+![Tab 1](images/demo1.jpeg)
+![Tab 2](images/demo2.jpeg)
+![Tab 3](images/demo3.jpeg)
+![Tab 4](images/demo4.jpeg)
+
+---
+
 ## 🏆 Hackathon Badges
 
 | Badge | How We Earn It |

@@ -1,28 +1,3 @@
----
-title: કિરાણા સાથી (Kirana Saathi)
-emoji: 🏪
-colorFrom: yellow
-colorTo: green
-sdk: gradio
-sdk_version: "5.34.2"
-app_file: app.py
-pinned: false
-license: mit
-tags:
-  - build-small-hackathon
-  - backyard-ai
-  - achievement:offgrid
-  - achievement:offbrand
-  - achievement:fieldnotes
-  - achievement:sharingiscaring
-  - achievement:tinytitan
-  - achievement:bestagent
-  - achievement:nemotron
-  - gujarati
-  - kirana
-  - llama-cpp
----
-
 # 🏪 કિરાણા સાથી — Kirana Saathi
 
 **A Gujarati-first AI assistant for real neighborhood kirana shop owners in Gujarat, India.**

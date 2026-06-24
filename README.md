@@ -1,4 +1,4 @@
-# 🏪 કિરાણા સાથી — Kirana Saathi
+# 🏪 કિરાણા સાથી: Kirana Saathi
 
 **A Gujarati-first AI assistant for real neighborhood kirana shop owners in Gujarat, India.**
 
